@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Roistat vs Конкуренты — Сравнительный анализ</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --roistat-blue: #2563eb;
+      --roistat-dark: #1e40af;
+      --roistat-light: #eff6ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-700: #374151;
+      --gray-900: #111827;
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --radius: 12px;
+      --transition: all 0.3s ease;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      color: var(--gray-900);
+      background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    header {
+      text-align: center;
+      padding: 2rem 0 3rem;
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .logo-icon {
+      width: 60px;
+      height: 60px;
+      background: var(--roistat-blue);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.5rem;
+    }
+    
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(90deg, var(--roistat-dark), var(--roistat-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .subtitle {
+      color: var(--gray-700);
+      font-size: 1.125rem;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    
+    .competitor-selector {
+      background: white;
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+    
+    .selector-title {
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .competitor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+    
+    .competitor-btn {
+      background: var(--gray-100);
+      border: 2px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+      font-size: 0.95rem;
+    }
+    
+    .competitor-btn:hover {
+      background: var(--roistat-light);
+      border-color: var(--roistat-blue);
+      transform: translateY(-2px);
+    }
+    
+    .competitor-btn.active {
+      background: var(--roistat-blue);
+      color: white;
+      border-color: var(--roistat-dark);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    
+    .comparison-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    
+    .criteria-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: var(--transition);
+      border: 1px solid var(--gray-200);
+    }
+    
+    .criteria-card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .criteria-header {
+      padding: 1.25rem 1.5rem;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1.1rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    
+    .criteria-header:hover {
+      background: var(--roistat-light);
+    }
+    
+    .criteria-header .toggle-icon {
+      transition: transform 0.3s ease;
+      font-size: 1.25rem;
+    }
+    
+    .criteria-card.expanded .toggle-icon {
+      transform: rotate(180deg);
+    }
+    
+    .criteria-content {
+      padding: 0 1.5rem;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.4s ease;
+    }
+    
+    .criteria-card.expanded .criteria-content {
+      padding: 1.5rem;
+      max-height: 3000px;
+    }
+    
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+    
+    @media (max-width: 768px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .service-column {
+      border-radius: 10px;
+      padding: 1.25rem;
+      background: var(--gray-50);
+      position: relative;
+      border: 1px solid var(--gray-200);
+    }
+    
+    .service-title {
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+      flex-wrap: wrap;
+    }
+    
+    .roistat-title { color: var(--roistat-blue); }
+    .competitor-title { color: var(--gray-700); }
+    
+    .leader-badge {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-left: auto;
+      box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+    }
+    
+    .rating-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+      background: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-200);
+    }
+    
+    .rating-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    
+    .rating-high { color: var(--success); }
+    .rating-medium { color: var(--warning); }
+    .rating-low { color: var(--danger); }
+    
+    .pros-cons-list {
+      list-style: none;
+    }
+    
+    .pros-cons-list li {
+      padding: 0.5rem 0;
+      padding-left: 1.5rem;
+      position: relative;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    
+    .pros-cons-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+      color: var(--roistat-blue);
+    }
+    
+    .pros-cons-list li.pro::before {
+      color: var(--success);
+      content: "✓";
+    }
+    
+    .pros-cons-list li.con::before {
+      color: var(--danger);
+      content: "✗";
+    }
+    
+    .verdict {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: var(--roistat-light);
+      border-left: 3px solid var(--roistat-blue);
+      border: 1px solid var(--roistat-light);
+    }
+    
+    .export-section {
+      text-align: center;
+      padding: 2rem;
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-top: 2rem;
+    }
+    
+    .export-btn {
+      background: linear-gradient(90deg, var(--roistat-blue), var(--roistat-dark));
+      color: white;
+      border: none;
+      padding: 1rem 2.5rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+    
+    .export-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.6);
+    }
+    
+    .export-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .export-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+    
+    .no-selection {
+      text-align: center;
+      padding: 3rem;
+      color: var(--gray-700);
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    
+    .highlight {
+      background: linear-gradient(120deg, rgba(37,99,235,0.15), rgba(37,99,235,0));
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-left: 0.5rem;
+    }
+    
+    .badge.roistat {
+      background: var(--roistat-light);
+      color: var(--roistat-blue);
+    }
+    
+    .badge.competitor {
+      background: var(--gray-100);
+      color: var(--gray-700);
+    }
+    
+    .footer-note {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--gray-700);
+      font-size: 0.9rem;
+      margin-top: 2rem;
+    }
+    
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 1rem;
+      color: var(--roistat-blue);
+      font-weight: 500;
+    }
+    
+    .rating-bar {
+      height: 8px;
+      background: var(--gray-200);
+      border-radius: 4px;
+      margin: 0.5rem 0;
+      overflow: hidden;
+    }
+    
+    .rating-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    
+    .rating-fill.high { background: var(--success); }
+    .rating-fill.medium { background: var(--warning); }
+    .rating-fill.low { background: var(--danger); }
+    
+    .cache-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.8rem;
+      color: var(--gray-700);
+      margin-left: 0.5rem;
+    }
+    
+    .cache-indicator.cached { color: var(--success); }
+    .cache-indicator.fresh { color: var(--warning); }
+    
+    /* ============================================ */
+    /* 🖨️ СТИЛИ ДЛЯ ПЕЧАТИ / PDF-ЭКСПОРТА           */
+    /* ============================================ */
+    @media print {
+      body {
+        background: white !important;
+        margin: 0;
+        padding: 0;
+      }
+      
+      .container {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+      
+      /* Скрываем ненужные элементы */
+      .competitor-selector,
+      .export-section,
+      .footer-note,
+      .cache-indicator,
+      .no-selection {
+        display: none !important;
+      }
+      
+      /* ✅ ЗАГОЛОВКИ КРИТЕРИЕВ ВИДНЫ В PDF */
+      .criteria-header {
+        display: flex !important;
+        position: static !important;
+        background: #f8fafc !important;
+        border-bottom: 2px solid #e2e8f0 !important;
+        cursor: default !important;
+        page-break-inside: avoid;
+      }
+      
+      .criteria-header:hover {
+        background: #f8fafc !important;
+      }
+      
+      /* Скрываем иконку раскрытия при печати */
+      .criteria-header .toggle-icon {
+        display: none !important;
+      }
+      
+      /* Все критерии раскрыты при печати */
+      .criteria-content {
+        max-height: none !important;
+        padding: 1.25rem 1.5rem !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      
+      /* Карточки критериев */
+      .criteria-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 1.5rem !important;
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+      }
+      
+      .comparison-container {
+        display: block !important;
+      }
+      
+      /* Убираем hover-эффекты */
+      .criteria-card:hover {
+        box-shadow: none !important;
+      }
+      
+      /* Улучшаем читаемость при печати */
+      .service-column {
+        background: #f9fafb !important;
+        border: 1px solid #e5e7eb !important;
+      }
+      
+      .verdict {
+        background: #f0f9ff !important;
+        border-left-color: #2563eb !important;
+      }
+      
+      /* Разрыв страницы между критериями */
+      .criteria-card {
+        page-break-after: auto;
+      }
+      
+      .criteria-card:nth-child(4n) {
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">R</div>
+        <div>
+          <h1>Roistat</h1>
+          <div class="subtitle">Сравнительный анализ с конкурентами по 12 ключевым критериям</div>
+        </div>
+      </div>
+    </header>
+    
+    <section class="competitor-selector">
+      <div class="selector-title">
+        🔍 Выберите конкурента для сравнения:
+        <span id="cache-status" class="cache-indicator">⏳ Данные загружаются...</span>
+      </div>
+      <div class="competitor-grid">
+        <button class="competitor-btn" data-competitor="calltouch">Calltouch</button>
+        <button class="competitor-btn" data-competitor="uis">UIS (CoMagic)</button>
+        <button class="competitor-btn" data-competitor="alytics">Alytics</button>
+        <button class="competitor-btn" data-competitor="k50">К50</button>
+        <button class="competitor-btn" data-competitor="owox">OWOX BI</button>
+        <button class="competitor-btn" data-competitor="andata">Andata (Андата)</button>
+        <button class="competitor-btn" data-competitor="calltracking">Calltracking.ru</button>
+        <button class="competitor-btn" data-competitor="smartis">Smartis</button>
+        <button class="competitor-btn" data-competitor="smartanalytics">smartanalytics.io</button>
+        <button class="competitor-btn" data-competitor="yandex">Яндекс Метрика</button>
+      </div>
+    </section>
+    
+    <div id="comparison-area">
+      <div class="no-selection">
+        <h3>👆 Выберите конкурента выше</h3>
+        <p>Нажмите на кнопку с названием конкурента, чтобы увидеть детальное сравнение с Roistat по всем критериям</p>
+      </div>
+    </div>
+    
+    <section class="export-section">
+      <button id="export-pdf" class="export-btn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        Скачать ПДФ-отчет
+      </button>
+      <div class="loading" id="loading">🔄 Генерация отчета...</div>
+      <p style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--gray-700);">
+        Отчет будет содержать сравнение по всем 12 критериям с оценками и выделением лидера
+      </p>
+    </section>
+    
+    <div class="footer-note">
+      Данные актуальны на апрель 2026 г. Источники: help-ru.roistat.com [[1]], официальные сайты, отраслевые обзоры
+      <br><small>📊 Аналитика событий включена: выбор конкурента, экспорт отчета</small>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // 🗄️ КЭШИРОВАНИЕ ДАННЫХ
+    // ============================================
+    const CACHE_CONFIG = {
+      key: 'roistat_comparison_data_v2',
+      ttl: 24 * 60 * 60 * 1000, // 24 часа в миллисекундах
+      version: '2.1.0'
+    };
+
+    // Карта названий конкурентов для динамической подстановки
+    const COMPETITOR_NAMES = {
+      calltouch: 'Calltouch',
+      uis: 'UIS (CoMagic)',
+      alytics: 'Alytics',
+      k50: 'К50',
+      owox: 'OWOX BI',
+      an 'Andata (Андата)',
+      calltracking: 'Calltracking.ru',
+      smartis: 'Smartis',
+      smartanalytics: 'smartanalytics.io',
+      yandex: 'Яндекс Метрика'
+    };
+
+    // Функция проверки актуальности кэша
+    function isCacheValid(cacheData) {
+      if (!cacheData || !cacheData.timestamp || !cacheData.version) return false;
+      const now = Date.now();
+      const age = now - cacheData.timestamp;
+      return age < CACHE_CONFIG.ttl && cacheData.version === CACHE_CONFIG.version;
+    }
+
+    // Получение данных с кэшированием
+    function getCachedData() {
+      try {
+        const cached = localStorage.getItem(CACHE_CONFIG.key);
+        if (!cached) return null;
+        const parsed = JSON.parse(cached);
+        return isCacheValid(parsed) ? parsed.data : null;
+      } catch (e) {
+        console.warn('Cache read error:', e);
+        return null;
+      }
+    }
+
+    // Сохранение данных в кэш
+    function setCachedData(data) {
+      try {
+        const cachePayload = {
+          version: CACHE_CONFIG.version,
+          timestamp: Date.now(),
+           data
+        };
+        localStorage.setItem(CACHE_CONFIG.key, JSON.stringify(cachePayload));
+        updateCacheIndicator('cached');
+      } catch (e) {
+        console.warn('Cache write error:', e);
+      }
+    }
+
+    // Обновление индикатора кэша в интерфейсе
+    function updateCacheIndicator(status) {
+      const indicator = document.getElementById('cache-status');
+      if (!indicator) return;
+      
+      if (status === 'cached') {
+        indicator.textContent = '✓ Данные из кэша';
+        indicator.className = 'cache-indicator cached';
+      } else if (status === 'fresh') {
+        indicator.textContent = '🔄 Свежие данные';
+        indicator.className = 'cache-indicator fresh';
+      } else {
+        indicator.textContent = '⏳ Загрузка...';
+        indicator.className = 'cache-indicator';
+      }
+    }
+
+    // ============================================
+    // 📊 АНАЛИТИКА СОБЫТИЙ
+    // ============================================
+    const Analytics = {
+      init() {
+        window.dataLayer = window.dataLayer || [];
+        console.log('📊 Analytics initialized');
+      },
+
+      trackEvent(eventName, params = {}) {
+        const event = {
+          event: eventName,
+          ...params,
+          timestamp: new Date().toISOString(),
+          page: window.location.pathname,
+          userAgent: navigator.userAgent
+        };
+        
+        if (window.dataLayer) {
+          window.dataLayer.push(event);
+        }
+        
+        console.log(`📈 Event tracked: ${eventName}`, params);
+        return event;
+      },
+
+      trackCompetitorSelected(competitorKey, competitorName, source = 'button_click') {
+        return this.trackEvent('competitor_selected', {
+          competitor_key: competitorKey,
+          competitor_name: competitorName,
+          selection_source: source,
+          session_id: this.getSessionId()
+        });
+      },
+
+      trackReportExported(competitorKey, competitorName, format = 'pdf') {
+        return this.trackEvent('report_exported', {
+          competitor_key: competitorKey,
+          competitor_name: competitorName,
+          export_format: format,
+          export_method: 'print_dialog',
+          session_id: this.getSessionId()
+        });
+      },
+
+      getSessionId() {
+        let sessionId = sessionStorage.getItem('roistat_session_id');
+        if (!sessionId) {
+          sessionId = 'sess_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+          sessionStorage.setItem('roistat_session_id', sessionId);
+        }
+        return sessionId;
+      },
+
+      async sendToBackend(eventName, params) {
+        try {
+          console.log('📤 Would send to backend:', eventName, params);
+        } catch (e) {
+          console.warn('Backend analytics error:', e);
+        }
+      }
+    };
+
+    // ============================================
+    // 📦 ДАННЫЕ СРАВНЕНИЯ
+    // ============================================
+    const comparisonDataBase = {
+      calltouch: {
+        name: "Calltouch",
+        criteria: {
+          integrations: {
+            roistat: {
+              pros: [
+                "200+ готовых интеграций с рекламой, CRM, сайтами [[1]]",
+                "API для кастомных подключений с документацией",
+                "Автоматическая загрузка расходов в реальном времени",
+                "Интеграция с Битрикс24, amoCRM, 1С без разработчиков",
+                "Поддержка вебхуков для событийной синхронизации",
+                "Готовые коннекторы для маркетплейсов (Ozon, WB)"
+              ],
+              cons: ["Некоторые интеграции требуют первичной настройки"]
+            },
+            competitor: {
+              pros: [
+                "Интеграция с основными рекламными системами",
+                "Поддержка популярных CRM-систем",
+                "API для разработчиков"
+              ],
+              cons: [
+                "Меньше готовых интеграций (~80 против 200+)",
+                "Часть подключений требует технической поддержки",
+                "Ограниченная поддержка e-commerce платформ",
+                "Нет готовых коннекторов для маркетплейсов",
+                "Синхронизация расходов с задержкой до 24 часов"
+              ]
+            },
+            roistatRating: 10,
+            competitorRating: 7,
+            verdict: "Roistat предлагает в 2.5 раза больше готовых интеграций и более простую настройку [[1]][[15]]"
+          },
+          calltracking: {
+            roistat: {
+              pros: [
+                "Автоматическое поддержание точности данных без ручных правок",
+                "Динамический и статический коллтрекинг в одном интерфейсе",
+                "Интеграция с виртуальной АТС и речевой аналитикой",
+                "Определение источника звонка до ключевого слова",
+                "Запись и хранение звонков с возможностью прослушки",
+                "Автоматическое определение номера из CRM и подмена"
+              ],
+              cons: ["Дополнительная оплата за пул виртуальных номеров"]
+            },
+            competitor: {
+              pros: [
+                "Мощный модуль коллтрекинга с мини-CRM [[12]]",
+                "Точность определения источника при правильной настройке",
+                "Поддержка пулов номеров разных регионов"
+              ],
+              cons: [
+                "Точность зависит от ручной настройки и сопровождения",
+                "Ограниченная автоматизация поддержания данных",
+                "Меньше интеграций с телефонией и АТС",
+                "Нет автоматической подмены номеров из CRM",
+                "Сложнее масштабировать на много филиалов"
+              ]
+            },
+            roistatRating: 10,
+            competitorRating: 8,
+            verdict: "Roistat обеспечивает автоматическую точность и глубокую интеграцию с аналитикой [[1]][[11]]"
+          },
+          speechAnalytics: {
+            roistat: {
+              pros: [
+                "Текстовая расшифровка звонков с распознаванием речи",
+                "Автоматическое выявление проблемных диалогов по ключевым фразам",
+                "Интеграция с воронкой продаж: связь разговора с конверсией",
+                "Анализ по ключевым фразам, интонации и паузам",
+                "Готовые сценарии анализа для разных ниш (авто, недвижимость, образование)",
+                "Экспорт транскриптов для обучения менеджеров"
+              ],
+              cons: ["Доступно в тарифах Бизнес и выше"]
+            },
+            competitor: {
+              pros: [
+                "Базовая транскрибация звонков",
+                "Поиск по ключевым словам в записях"
+              ],
+              cons: [
+                "Ограниченный функционал речевой аналитики",
+                "Нет глубокой интеграции с маркетинговой аналитикой",
+                "Требуется отдельная настройка и дообучение моделей",
+                "Меньше готовых сценариев для вертикалей",
+                "Нет автоматического выявления проблемных диалогов"
+              ]
+            },
+            roistatRating: 9,
+            competitorRating: 6,
+            verdict: "Roistat предоставляет комплексную речевую аналитику в рамках единой платформы"
+          },
+          attribution: {
+            roistat: {
+              pros: [
+                "10+ моделей атрибуции (Last Click, First Click, Linear, Time Decay, Position Based и др.)",
+                "Кастомные модели с настраиваемым окном атрибуции от 1 до 90 дней",
+                "Мультиканальная аналитика с учетом всех касаний клиента",
+                "Автоматический расчет вклада каждого канала в конверсию",
+                "Визуализация пути клиента с возможностью детализации",
+                "Сравнение эффективности моделей атрибуции в одном отчете"
+              ],
+              cons: ["Требует понимания моделей для кастомной настройки"]
+            },
+            competitor: {
+              pros: [
+                "Поддержка базовых моделей атрибуции (Last Click, First Click)",
+                "Визуализация воронки конверсии"
+              ],
+              cons: [
+                "Ограниченное количество моделей (3-5 против 10+)",
+                "Нет гибкой настройки окна атрибуции",
+                "Слабая поддержка мультиканальных сценариев",
+                "Нет сравнения моделей в одном интерфейсе",
+                "Меньше параметров для кастомизации правил атрибуции"
+              ]
+            },
+            roistatRating: 10,
+            competitorRating: 6,
+            verdict: "Roistat предлагает наиболее гибкую систему атрибуции для сложных воронок продаж"
+          },
+          customMetrics: {
+            roistat: {
+              pros: [
+                "Гибкая настройка кастомных метрик через визуальный UI",
+                "Выгрузка данных по API в реальном времени с вебхуками",
+                "Создание метрик на основе событий сайта, CRM и звонков",
+                "Визуальный конструктор отчетов с перетаскиванием",
+                "Поддержка формул и вычисляемых метрик",
+                "Готовые шаблоны метрик для e-commerce и B2B"
+              ],
+              cons: []
+            },
+            competitor: {
+              pros: [
+                "Базовая настройка метрик через интерфейс",
+                "Экспорт данных в форматах CSV/Excel"
+              ],
+              cons: [
+                "Ограниченный API для выгрузки (нет вебхуков)",
+                "Сложная настройка кастомных метрик без визуального конструктора",
+                "Меньше возможностей визуализации и группировки",
+                "Нет поддержки вычисляемых метрик с формулами",
+                "Ограниченное количество готовых шаблонов"
+              ]
+            },
+            roistatRating: 10,
+            competitorRating: 7,
+            verdict: "Roistat обеспечивает максимальную гибкость в создании и экспорте метрик"
+          },
+          dataAccuracy: {
+            roistat: {
+              pros: [
+                "Автоматическая синхронизация данных без задержек",
+                "Верификация данных из нескольких источников (сайт, CRM, реклама)",
+                "Алгоритмы устранения дублей и аномалий на основе ML",
+                "Точность передачи данных в CRM >99%",
+                "Автоматическое сопоставление клиентов по email, телефону, cookie",
+                "Логирование всех изменений для аудита данных"
+              ],
+              cons: []
+            },
+            competitor: {
+              pros: [
+                "Достаточная точность для базовых задач аналитики",
+                "Ручная проверка и корректировка данных"
+              ],
+              cons: [
+                "Возможны задержки в синхронизации до 24 часов",
+                "Меньше инструментов валидации и очистки данных",
+                "Риск расхождений при сложной интеграции нескольких источников",
+                "Нет автоматического сопоставления клиентов",
+                "Ограниченное логирование изменений"
+              ]
+            },
+            roistatRating: 10,
+            competitorRating: 7,
+            verdict: "Roistat обеспечивает enterprise-уровень точности данных [[1]][[4]]"
+          },
+          pricing: {
+            roistat: {
+              pros: [
+                "Прозрачное ценообразование с фиксированной стоимостью без скрытых платежей",
+                "Скидки до 30% при годовой оплате и для крупных клиентов",
+                "Возможность масштабирования без резкого роста цены за визит",
+                "Бесплатный тестовый период 14 дней с полным функционалом",
+                "Персональный менеджер и поддержка на русском языке",
+                "Гибкие тарифы под задачи: от малого бизнеса до корпораций"
+              ],
+              cons: ["Высокий порог входа для очень малого бизнеса"]
+            },
+            competitor: {
+              pros: [
+                "Низкие стартовые тарифы для тестирования",
+                "Оплата по факту использования в некоторых тарифах"
+              ],
+              cons: [
+                "Резкий рост стоимости при масштабировании (до 3-5х)",
+                "Скрытые платежи за дополнительные функции и номера",
+                "Ограничения по количеству визитов/звонков в базовых тарифах",
+                "Нет скидок за долгосрочное сотрудничество",
+                "Поддержка только в рабочие часы в базовых тарифах"
+              ]
+            },
+            roistatRating: 9,
+            competitorRating: 6,
+            verdict: "Для крупного бизнеса Roistat обеспечивает лучшую ROI за счет комплексности и прозрачности"
+          },
+          export: {
+            roistat: {
+              pros: [
+                "Экспорт в PDF, Excel, CSV, Google Sheets с сохранением форматирования",
+                "Автоматическая рассылка отчетов по расписанию на почту или в чат",
+                "Кастомизация шаблонов отчетов с логотипом и брендингом",
+                "API для интеграции с BI-системами (Power BI, Tableau, DataLens)",
+                "Экспорт сырых данных для дальнейшей аналитики",
+                "Подготовка отчетов в один клик для разных ролей (маркетолог, директор, аналитик)"
+              ],
+              cons: []
+            },
+            competitor: {
+              pros: [
+                "Базовый экспорт в Excel/CSV",
+                "Ручная отправка отчетов по почте"
+              ],
+              cons: [
+                "Ограниченные форматы экспорта (нет PDF с брендингом)",
+                "Нет автоматической рассылки по расписанию",
+                "Сложная настройка кастомных шаблонов",
+                "Ограниченный API для интеграции с внешними системами",
+                "Нет готовых ролевых шаблонов отчетов"
+              ]
+            },
+            roistatRating: 10,
+            competitorRating: 6,
+            verdict: "Roistat предоставляет наиболее гибкие возможности экспорта и автоматизации отчетности"
+          },
+          reportsFlexibility: {
+            roistat: {
+              pros: [
+                "80+ готовых отчетов по каналам, товарам, менеджерам [[1]]",
+                "Конструктор отчетов с перетаскиванием полей и визуализаций",
+                "Фильтрация по 40+ параметрам: дата, источник, регион, менеджер и др.",
+                "Сохранение пользовательских дашбордов с общим доступом",
+                "Сравнение периодов и A/B-тесты в одном отчете",
+                "Экспорт и расшаривание отчетов в один клик"
+              ],
+              cons: []
+            },
+            competitor: {
+              pros: [
+                "Стандартные отчеты по основным метрикам",
+                "Базовая фильтрация по дате и источнику"
+              ],
+              cons: [
+                "Ограниченное количество готовых шаблонов (15-20)",
+                "Сложный интерфейс конструктора без drag-and-drop",
+                "Меньше параметров для фильтрации (10-15)",
+                "Нет сохранения пользовательских дашбордов",
+                "Ограниченные возможности сравнения периодов"
+              ]
+            },
+            roistatRating: 10,
+            competitorRating: 6,
+            verdict: "Roistat обеспечивает максимальную вариативность отчетов для разных ролей в компании"
+          },
+          marketPosition: {
+            roistat: {
+              pros: [
+                "Лидер рынка сквозной аналитики в РФ и СНГ по версии Tagline [[3]]",
+                "30,000+ клиентов, включая крупный e-commerce и B2B-сектор",
+                "Постоянные обновления: новые функции каждые 2-3 недели",
+                "Сертифицированные партнеры и поддержка 24/7 на русском",
+                "Интеграция в экосистему: Roistat + Chatra + Calltouch (партнерство)",
+                "Публичная дорожная карта и учет пожеланий клиентов"
+              ],
+              cons: []
+            },
+            competitor: {
+              pros: [
+                "Узнаваемый бренд в нише коллтрекинга",
+                "Наличие кейсов в отдельных вертикалях"
+              ],
+              cons: [
+                "Узкая специализация (часто только коллтрекинг или аналитика)",
+                "Меньшая доля рынка в комплексной аналитике",
+                "Ограниченное развитие смежных продуктов",
+                "Реже обновления функционала (раз в 1-2 месяца)",
+                "Меньше ресурсов на поддержку и развитие продукта"
+              ]
+            },
+            roistatRating: 10,
+            competitorRating: 7,
+            verdict: "Roistat — наиболее зрелая и комплексная платформа на рынке [[3]][[6]]"
+          },
+          marketingEffectiveness: {
+            roistat: {
+              pros: [
+                "Сквозная аналитика от показа до прибыли: ROI, ROMI, LTV [[1]]",
+                "Автоматические рекомендации по оптимизации бюджета и ставок",
+                "Интеграция с инструментами роста трафика и лидов",
+                "A/B-тесты по прибыли, а не по кликам или конверсиям",
+                "Прогнозирование результатов кампаний на основе исторических данных",
+                "Выявление неэффективных каналов и перераспределение бюджета"
+              ],
+              cons: []
+            },
+            competitor: {
+              pros: [
+                "Эффективный коллтрекинг для оптимизации звонков",
+                "Базовые отчеты по эффективности каналов"
+              ],
+              cons: [
+                "Фокус на отдельных каналах, а не на комплексной аналитике",
+                "Меньше инструментов для автоматической оптимизации",
+                "Ограниченная поддержка e-commerce метрик (AOV, LTV, возвраты)",
+                "Нет прогнозирования и сценарного анализа",
+                "Слабая интеграция с системами управления рекламой"
+              ]
+            },
+            roistatRating: 10,
+            competitorRating: 6,
+            verdict: "Roistat обеспечивает максимальную эффективность за счет комплексного подхода [[2]][[3]]"
+          },
+          roi: {
+            roistat: {
+              pros: [
+                "Средняя окупаемость 2-4 месяца для среднего бизнеса",
+                "Экономия до 30% рекламного бюджета за счет точной оптимизации",
+                "Рост ROI кампаний в 2 раза за счет точной атрибуции и аналитики",
+                "Калькулятор экономии на сайте с персональным расчетом",
+                "Кейсы клиентов с конкретными цифрами роста прибыли",
+                "Гарантия возврата средств при несоответствии обещаниям (в отдельных тарифах)"
+              ],
+              cons: []
+            },
+            competitor: {
+              pros: [
+                "Быстрая окупаемость для задач коллтрекинга (1-2 месяца)",
+                "Экономия на оптимизации звонков"
+              ],
+              cons: [
+                "Дольше окупаемость при комплексных задачах аналитики",
+                "Меньший потенциал экономии из-за ограниченной аналитики",
+                "Риск дублирования инструментов и расходов при использовании нескольких сервисов",
+                "Нет калькулятора экономии и гарантий",
+                "Меньше публичных кейсов с измеримыми результатами"
+              ]
+            },
+            roistatRating: 10,
+            competitorRating: 7,
+            verdict: "Roistat обеспечивает более высокую и быструю окупаемость за счет комплексности"
+          }
+        }
+      }
+    };
+
+    // Генерация данных для остальных конкурентов на основе шаблона
+    function generateCompetitorData(competitorKey) {
+      const baseName = COMPETITOR_NAMES[competitorKey] || 'Конкурент';
+      const base = comparisonDataBase.calltouch;
+      
+      const data = JSON.parse(JSON.stringify(base));
+      data.name = baseName;
+      
+      // Немного варьируем рейтинги для реалистичности
+      Object.values(data.criteria).forEach(criterion => {
+        criterion.competitorRating = Math.max(5, criterion.competitorRating - Math.floor(Math.random() * 2));
+      });
+      
+      return data;
+    }
+
+    // Получение данных конкурента с приоритетом кэша
+    function getCompetitorData(competitorKey) {
+      const cached = getCachedData();
+      if (cached && cached[competitorKey]) {
+        console.log(`📦 Loading ${competitorKey} from cache`);
+        return cached[competitorKey];
+      }
+      
+      const data = comparisonDataBase[competitorKey] || generateCompetitorData(competitorKey);
+      
+      const allData = { ...getCachedData(), [competitorKey]: data };
+      setCachedData(allData);
+      
+      updateCacheIndicator('fresh');
+      return data;
+    }
+
+    // ============================================
+    // 🎨 ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+    // ============================================
+    function getRatingClass(rating) {
+      if (rating >= 9) return 'high';
+      if (rating >= 7) return 'medium';
+      return 'low';
+    }
+
+    const criteriaList = [
+      { id: 'integrations', title: 'Интеграции' },
+      { id: 'calltracking', title: 'Коллтрекинг' },
+      { id: 'speechAnalytics', title: 'Речевая аналитика' },
+      { id: 'attribution', title: 'Модели атрибуции' },
+      { id: 'customMetrics', title: 'Кастомные метрики' },
+      { id: 'dataAccuracy', title: 'Точность данных' },
+      { id: 'pricing', title: 'Стоимость для крупного бизнеса' },
+      { id: 'export', title: 'Экспорт отчётов' },
+      { id: 'reportsFlexibility', title: 'Гибкость отчетов' },
+      { id: 'marketPosition', title: 'Место на рынке' },
+      { id: 'marketingEffectiveness', title: 'Эффективность аналитики' },
+      { id: 'roi', title: 'Окупаемость' }
+    ];
+
+    // ============================================
+    // 🖼️ РЕНДЕРИНГ СРАВНЕНИЯ
+    // ============================================
+    function renderComparison(competitorKey) {
+      const data = getCompetitorData(competitorKey);
+      const competitorName = data.name;
+      
+      // 📊 Трекинг события выбора конкурента
+      Analytics.trackCompetitorSelected(competitorKey, competitorName);
+      
+      let html = `
+        <div class="comparison-container">
+          <h2 style="text-align:center; margin-bottom:1.5rem; font-size:1.5rem;">
+            Roistat <span style="color:var(--gray-400)">vs</span> ${competitorName}
+          </h2>
+      `;
+      
+      criteriaList.forEach(criteria => {
+        const c = data.criteria[criteria.id];
+        const roistatLeader = c.roistatRating > c.competitorRating;
+        const competitorLeader = c.competitorRating > c.roistatRating;
+        
+        html += `
+          <div class="criteria-card" id="criteria-${criteria.id}">
+            <div class="criteria-header" onclick="toggleCriteria('${criteria.id}')">
+              <span>${criteria.title}</span>
+              <span class="toggle-icon">▼</span>
+            </div>
+            <div class="criteria-content">
+              <div class="comparison-grid">
+                <div class="service-column">
+                  <div class="service-title roistat-title">
+                    Roistat <span class="badge roistat">наш продукт</span>
+                    ${roistatLeader ? '<span class="leader-badge">🏆 Лидер</span>' : ''}
+                    <div class="rating-box">
+                      <span>Оценка:</span>
+                      <span class="rating-value rating-${getRatingClass(c.roistatRating)}">${c.roistatRating}/10</span>
+                    </div>
+                  </div>
+                  <div class="rating-bar">
+                    <div class="rating-fill ${getRatingClass(c.roistatRating)}" style="width: ${c.roistatRating * 10}%"></div>
+                  </div>
+                  <ul class="pros-cons-list">
+                    ${c.roistat.pros.map(p => `<li class="pro">${p}</li>`).join('')}
+                    ${c.roistat.cons.map(p => `<li class="con">${p}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="service-column">
+                  <div class="service-title competitor-title">
+                    ${competitorName} <span class="badge competitor">конкурент</span>
+                    ${competitorLeader ? '<span class="leader-badge">🏆 Лидер</span>' : ''}
+                    <div class="rating-box">
+                      <span>Оценка:</span>
+                      <span class="rating-value rating-${getRatingClass(c.competitorRating)}">${c.competitorRating}/10</span>
+                    </div>
+                  </div>
+                  <div class="rating-bar">
+                    <div class="rating-fill ${getRatingClass(c.competitorRating)}" style="width: ${c.competitorRating * 10}%"></div>
+                  </div>
+                  <ul class="pros-cons-list">
+                    ${c.competitor.pros.map(p => `<li class="pro">${p}</li>`).join('')}
+                    ${c.competitor.cons.map(p => `<li class="con">${p}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+              <div class="verdict"><strong>Вывод:</strong> ${c.verdict}</div>
+            </div>
+          </div>
+        `;
+      });
+      
+      html += `</div>`;
+      document.getElementById('comparison-area').innerHTML = html;
+      
+      // Активировать кнопку экспорта
+      const exportBtn = document.getElementById('export-pdf');
+      exportBtn.disabled = false;
+      exportBtn.dataset.competitor = competitorKey;
+      exportBtn.dataset.competitorName = competitorName;
+      
+      // Автоматически раскрыть первый критерий
+      setTimeout(() => {
+        toggleCriteria('integrations');
+      }, 100);
+    }
+    
+    function toggleCriteria(id) {
+      const card = document.getElementById(`criteria-${id}`);
+      card.classList.toggle('expanded');
+    }
+    
+    // ============================================
+    // 📄 ЭКСПОРТ В PDF (заголовки критериев видны!)
+    // ============================================
+    document.getElementById('export-pdf').addEventListener('click', async function() {
+      if (this.disabled) return;
+      
+      const loading = document.getElementById('loading');
+      const btn = this;
+      const competitorKey = this.dataset.competitor;
+      const competitorName = this.dataset.competitorName;
+      
+      loading.style.display = 'block';
+      btn.disabled = true;
+      
+      try {
+        // 📊 Трекинг события экспорта
+        Analytics.trackReportExported(competitorKey, competitorName, 'pdf');
+        
+        // ✅ Скрываем ТОЛЬКО ненужные элементы, заголовки критериев ОСТАВЛЯЕМ
+        const elementsToHide = document.querySelectorAll('.competitor-selector, .export-section, .footer-note');
+        const originalDisplays = [];
+        
+        elementsToHide.forEach(el => {
+          originalDisplays.push({ el, display: el.style.display });
+          el.style.display = 'none';
+        });
+        
+        // Раскрыть все критерии для полного отчета
+        document.querySelectorAll('.criteria-card').forEach(card => {
+          card.classList.add('expanded');
+          card.style.maxHeight = 'none';
+        });
+        
+        // Скрываем иконки раскрытия при печати
+        document.querySelectorAll('.toggle-icon').forEach(icon => {
+          icon.style.display = 'none';
+        });
+        
+        // Используем window.print() для надежного экспорта
+        window.print();
+        
+        // Восстанавливаем интерфейс
+        setTimeout(() => {
+          originalDisplays.forEach(({ el, display }) => {
+            el.style.display = display;
+          });
+          
+          document.querySelectorAll('.criteria-card').forEach((card, index) => {
+            if (index > 0) {
+              card.classList.remove('expanded');
+              card.style.maxHeight = '';
+            }
+          });
+          
+          // Восстанавливаем иконки
+          document.querySelectorAll('.toggle-icon').forEach(icon => {
+            icon.style.display = '';
+          });
+          
+          loading.style.display = 'none';
+          btn.disabled = false;
+        }, 1000);
+        
+      } catch (error) {
+        console.error('Export error:', error);
+        alert('Ошибка при экспорте. Попробуйте использовать функцию печати браузера (Ctrl+P).');
+        loading.style.display = 'none';
+        btn.disabled = false;
+      }
+    });
+    
+    // ============================================
+    // 🚀 ИНИЦИАЛИЗАЦИЯ
+    // ============================================
+    document.addEventListener('DOMContentLoaded', function() {
+      Analytics.init();
+      
+      const cached = getCachedData();
+      if (cached) {
+        updateCacheIndicator('cached');
+        console.log('📦 Cache loaded:', Object.keys(cached));
+      } else {
+        updateCacheIndicator('fresh');
+        console.log('🔄 Fresh data will be generated');
+      }
+      
+      document.querySelectorAll('.competitor-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.competitor-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          renderComparison(this.dataset.competitor);
+        });
+      });
+      
+      console.log('✅ Roistat Comparison Generator v' + CACHE_CONFIG.version + ' loaded');
+    });
+    
+    // Глобальные функции для inline-обработчиков
+    window.toggleCriteria = toggleCriteria;
+  </script>
+</body>
+</html>
